@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="capture_modes">
+        <item>실시간</item>
+        <item>30초 기록</item>
+        <item>60초 기록</item>
+        <item>프레임 속도 비교</item>
+        <item>초점 모드 비교</item>
+        <item>카메라 실험 30초</item>
+    </string-array>
+    <string-array name="focus_modes">
+        <item>연속 동영상</item>
+        <item>연속 사진</item>
+        <item>자동</item>
+        <item>꺼짐</item>
+    </string-array>
+    <string-array name="setting_labels">
+        <item>측정 모드</item>
+        <item>프레임 속도</item>
+        <item>자동 초점</item>
+    </string-array>
+
+    <string name="language">언어</string>
+    <string name="system_default">시스템 기본값</string>
+    <string name="log">로그</string>
+    <string name="settings">측정 설정</string>
+    <string name="sweep">순차 변경</string>
+    <string name="start">측정 시작</string>
+    <string name="stop">측정 중지</string>
+
+    <string name="ready">측정 대기</string>
+    <string name="no_camera">지원하는 카메라가 없습니다</string>
+    <string name="opening">카메라 연결 중</string>
+    <string name="guide_title">손끝을 센서에\n올려 주세요</string>
+    <string name="guide_detail">플래시 바로 위의 검은 원을\n가볍게 덮어 주세요.</string>
+    <string name="collecting">신호 수집 중</string>
+    <string name="recording">측정 중</string>
+    <string name="live">실시간 측정 중</string>
+    <string name="no_sensor_data">센서 데이터 없음</string>
+    <string name="waiting_contact">손끝 접촉 대기</string>
+
+    <string name="quality_excellent">신호 매우 좋음</string>
+    <string name="quality_good">신호 좋음</string>
+    <string name="quality_fair">신호 보통</string>
+    <string name="quality_weak">신호 약함</string>
+
+    <string name="saving">측정 종료 · 저장 중</string>
+    <string name="too_few">측정 종료 · 기록 부족</string>
+    <string name="signal_log">신호 및 로그</string>
+    <string name="allow_camera">카메라 권한을 허용해 주세요</string>
+    <string name="camera_error">카메라 오류 · 로그 확인</string>
+    <string name="uploaded">측정 종료 · 전송 완료</string>
+    <string name="saved_upload_failed">기기 저장 · 전송 실패</string>
+    <string name="save_upload_failed">저장 및 전송 실패</string>
+    <string name="save_failed">저장 실패 · 로그 확인</string>
+
+    <string name="camera">카메라</string>
+    <string name="grid">격자</string>
+    <string name="beats">박동 수</string>
+    <string name="cancel">취소</string>
+    <string name="ok">확인</string>
+
+    <string name="log_camera_ready">카메라 %1$s 준비 완료 · FPS %2$s</string>
+    <string name="log_start">측정 시작 · %1$s · %2$d fps · %3$s · 미리보기 %4$s</string>
+    <string name="log_stage">단계 %1$d/%2$d · %3$s (%4$s)</string>
+    <string name="log_stop">측정 종료 · 샘플 %1$d개</string>
+    <string name="log_saved">저장 완료 · %1$s (%2$d KB)</string>
+    <string name="log_upload">전송 · HTTP %1$d (%2$d KB)</string>
+    <string name="log_save_error">저장 또는 전송 오류 · %1$s</string>
+    <string name="log_camera_error">카메라 오류 · %1$s</string>
+    <string name="continuous">연속</string>
+    <string name="seconds">%1$d초</string>
+    <string name="stage">단계</string>
+    <string name="error_disconnected">카메라 연결 끊김</string>
+    <string name="error_code">오류 코드 %1$d</string>
+    <string name="error_open">카메라 시작 실패 · %1$s</string>
+    <string name="error_configuration">세션 설정 실패</string>
+    <string name="error_session">세션 오류 · %1$s</string>
+    <string name="error_stage">단계 설정 적용 실패 · %1$s</string>
+    <string name="error_timeout">카메라가 응답하지 않습니다</string>
+    <string name="interference">접촉 확인\n간섭으로 심박 판독 불가</string>
+    <string name="filtered">간섭 제거 후 추정</string>
+    <string name="log_windows">분석 %1$d회 · 심박 표시 %2$d회 · 간섭 보류 %3$d회 · 보정 표시 %4$d회</string>
+    <string name="diagnosing">카메라 진단 중</string>
+    <string name="diagnostic">기기 진단</string>
+    <string name="hrm_ready">HRM 갱신과 거리 확인 · 로그 참조</string>
+    <string name="hrm_no_depth">HRM 갱신 확인 · 거리 정보 없음</string>
+    <string name="hrm_slow">HRM 갱신이 느리거나 멈췄습니다</string>
+    <string name="hrm_missing">사용 가능한 HRM 데이터가 없습니다</string>
+    <string name="no_frames">카메라 프레임이 없습니다</string>
+    <string name="raw_next">측정 시작을 누르면 원시 데이터를 기록합니다</string>
+    <string name="no_fixed_fps">비교할 고정 프레임 속도가 없습니다</string>
+    <string name="open_settings">설정 열기</string>
+    <string name="generic_guide">이 모델의 후면 Laser AF 위치를 확인하고 손끝을 가볍게 대세요.</string>
+    <string name="experiment">실험용 추정치</string>
+    <string name="luma_title">후면 렌즈에 손끝을 올려 주세요</string>
+    <string name="luma_guide">밝고 일정한 조명에서 10초 이상 움직이지 마세요.</string>
+    <string name="luma_consent">플래시를 끄고 30초간 중앙 픽셀을 읽습니다. 밝기·색상 평균, 시간과 결과만 기기에 기록하며 사진은 저장하지 않습니다. 조명이나 움직임에도 반응하는 미검증 추정치입니다.</string>
+    <string name="prepare">신호 준비 중 · %1$d%%</string>
+    <string name="uncertain">신호 확인 중\n그대로 유지하세요</string>
+    <string name="nearer">센서에 더 가까이 대세요</string>
+    <string name="no_depth">거리 미확인 · 위치 확인</string>
+    <string name="options">옵션</string>
+    <string name="low_power">저전력 모드 · 30 fps 우선</string>
+    <string name="auto_upload">LAF 기록 PC 자동 전송</string>
+    <string name="feedback">시간 종료 시 진동</string>
+    <string name="history">기록</string>
+    <string name="history_empty">저장된 기록이 없습니다</string>
+    <string name="skipped">파일 %1$d개를 읽지 못했습니다</string>
+    <string name="trend">중앙값 추이 · LAF 전용 · bpm</string>
+    <string name="stats">평균 %1$.1f · 중앙값 %2$.1f bpm</string>
+    <string name="coverage">표시 %1$d/%2$d회 (%3$s)</string>
+    <string name="send">PC로 전송</string>
+    <string name="retrying">저장된 파일 전송 중</string>
+    <string name="local_saved">기기 저장 완료</string>
+    <string name="upload_only">전송 완료 · 기기 저장 실패</string>
+    <string name="raw_signal">원시 신호</string>
+    <string name="live_tail">최근 60초</string>
+    <string name="final_summary">측정 결과</string>
+</resources>

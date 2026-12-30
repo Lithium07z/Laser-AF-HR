@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="capture_modes">
+        <item>Live</item>
+        <item>30 seconds</item>
+        <item>60 seconds</item>
+        <item>FPS sweep</item>
+        <item>AF sweep</item>
+        <item>Camera · 30 s test</item>
+    </string-array>
+    <string-array name="focus_modes">
+        <item>Continuous video</item>
+        <item>Continuous photo</item>
+        <item>Auto</item>
+        <item>Off</item>
+    </string-array>
+    <string-array name="setting_labels">
+        <item>Mode</item>
+        <item>Frame rate</item>
+        <item>Autofocus</item>
+    </string-array>
+
+    <string name="language">Language</string>
+    <string name="system_default">System default</string>
+    <string name="log">Log</string>
+    <string name="settings">Capture settings</string>
+    <string name="sweep">Sweep</string>
+    <string name="start">Start</string>
+    <string name="stop">Stop</string>
+
+    <string name="ready">Ready</string>
+    <string name="no_camera">No supported camera</string>
+    <string name="opening">Opening camera</string>
+    <string name="guide_title">Rest a finger\non the sensor</string>
+    <string name="guide_detail">Lightly cover the black circle above the flash.</string>
+    <string name="collecting">Collecting</string>
+    <string name="recording">Recording</string>
+    <string name="live">Live</string>
+    <string name="no_sensor_data">No sensor data</string>
+    <string name="waiting_contact">Waiting for contact</string>
+
+    <string name="quality_excellent">Excellent</string>
+    <string name="quality_good">Good</string>
+    <string name="quality_fair">Fair</string>
+    <string name="quality_weak">Weak</string>
+
+    <string name="saving">Stopped · Saving</string>
+    <string name="too_few">Too few samples</string>
+    <string name="signal_log">Signal and log</string>
+    <string name="allow_camera">Allow camera access</string>
+    <string name="camera_error">Camera error · See log</string>
+    <string name="uploaded">Finished · Uploaded</string>
+    <string name="saved_upload_failed">Saved · Upload failed</string>
+    <string name="save_upload_failed">Save and upload failed</string>
+    <string name="save_failed">Save failed · See log</string>
+
+    <string name="camera">Camera</string>
+    <string name="grid">Grid</string>
+    <string name="beats">Beats</string>
+    <string name="cancel">Cancel</string>
+    <string name="ok">OK</string>
+
+    <string name="log_camera_ready">Camera %1$s ready · FPS %2$s</string>
+    <string name="log_start">Started · %1$s · %2$d fps · %3$s · Preview %4$s</string>
+    <string name="log_stage">Stage %1$d/%2$d · %3$s (%4$s)</string>
+    <string name="log_stop">Stopped · %1$d samples</string>
+    <string name="log_saved">Saved %1$s (%2$d KB)</string>
+    <string name="log_upload">Upload · HTTP %1$d (%2$d KB)</string>
+    <string name="log_save_error">Save or upload error · %1$s</string>
+    <string name="log_camera_error">Camera error · %1$s</string>
+    <string name="continuous">Continuous</string>
+    <string name="seconds">%1$d s</string>
+    <string name="stage">Stage</string>
+    <string name="error_disconnected">Camera disconnected</string>
+    <string name="error_code">Error code %1$d</string>
+    <string name="error_open">Could not open camera · %1$s</string>
+    <string name="error_configuration">Could not configure session</string>
+    <string name="error_session">Session failed · %1$s</string>
+    <string name="error_stage">Could not apply stage settings · %1$s</string>
+    <string name="error_timeout">Camera did not respond</string>
+    <string name="interference">Contact detected\nInterference · No BPM</string>
+    <string name="filtered">Filtered estimate</string>
+    <string name="log_windows">Windows %1$d · BPM shown %2$d · Interference %3$d · Filtered %4$d</string>
+    <string name="diagnosing">Checking cameras</string>
+    <string name="diagnostic">Camera check</string>
+    <string name="hrm_ready">HRM updates and depth found · See log</string>
+    <string name="hrm_no_depth">HRM updates found · Depth unknown</string>
+    <string name="hrm_slow">HRM updates are too slow or stopped</string>
+    <string name="hrm_missing">No usable HRM data from this camera</string>
+    <string name="no_frames">No camera frames</string>
+    <string name="raw_next">Start records raw data anyway</string>
+    <string name="no_fixed_fps">No fixed frame rates to compare</string>
+    <string name="open_settings">Open settings</string>
+    <string name="generic_guide">Check the rear Laser AF location for this model. Keep the phone still.</string>
+    <string name="experiment">Experimental estimate</string>
+    <string name="luma_title">Cover the rear lens</string>
+    <string name="luma_guide">Use steady ambient light. Hold still for at least 10 seconds.</string>
+    <string name="luma_consent">This experiment reads center pixels for 30 seconds with flash off. Only brightness and color averages, timing and results are saved locally. No images. The rate is unvalidated and can reflect lighting or motion.</string>
+    <string name="prepare">Preparing · %1$d%%</string>
+    <string name="uncertain">Checking signal\nHold still</string>
+    <string name="nearer">Move closer to the sensor</string>
+    <string name="no_depth">No depth · Check placement</string>
+    <string name="options">Options</string>
+    <string name="low_power">Prefer 30 fps to save power</string>
+    <string name="auto_upload">Send LAF recordings to PC automatically</string>
+    <string name="feedback">Haptic feedback on timed finish</string>
+    <string name="history">History</string>
+    <string name="history_empty">No recordings yet</string>
+    <string name="skipped">Could not load %1$d files</string>
+    <string name="trend">Median trend · LAF only · bpm</string>
+    <string name="stats">Mean %1$.1f · Median %2$.1f bpm</string>
+    <string name="coverage">Shown %1$d/%2$d (%3$s)</string>
+    <string name="send">Send to PC</string>
+    <string name="retrying">Sending saved file</string>
+    <string name="local_saved">Saved on device</string>
+    <string name="upload_only">Sent · Local save failed</string>
+    <string name="raw_signal">Raw signal</string>
+    <string name="live_tail">Last 60 seconds</string>
+    <string name="final_summary">Recording summary</string>
+</resources>

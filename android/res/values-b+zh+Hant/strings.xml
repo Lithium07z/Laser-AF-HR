@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="capture_modes">
+        <item>即時測量</item>
+        <item>記錄 30 秒</item>
+        <item>記錄 60 秒</item>
+        <item>影格率比較</item>
+        <item>對焦模式比較</item>
+        <item>相機實驗 30 秒</item>
+    </string-array>
+    <string-array name="focus_modes">
+        <item>連續對焦（影片）</item>
+        <item>連續對焦（相片）</item>
+        <item>自動</item>
+        <item>關閉</item>
+    </string-array>
+    <string-array name="setting_labels">
+        <item>測量模式</item>
+        <item>影格率</item>
+        <item>自動對焦</item>
+    </string-array>
+
+    <string name="language">語言</string>
+    <string name="system_default">跟隨系統</string>
+    <string name="log">日誌</string>
+    <string name="settings">測量設定</string>
+    <string name="sweep">依序切換</string>
+    <string name="start">開始測量</string>
+    <string name="stop">停止測量</string>
+
+    <string name="ready">準備就緒</string>
+    <string name="no_camera">找不到支援的相機</string>
+    <string name="opening">正在開啟相機</string>
+    <string name="guide_title">請將指尖輕放\n在感測器上</string>
+    <string name="guide_detail">輕輕蓋住閃光燈\n正上方的黑色圓圈。</string>
+    <string name="collecting">正在擷取訊號</string>
+    <string name="recording">記錄中</string>
+    <string name="live">即時測量中</string>
+    <string name="no_sensor_data">無感測器資料</string>
+    <string name="waiting_contact">等待指尖接觸</string>
+
+    <string name="quality_excellent">訊號極佳</string>
+    <string name="quality_good">訊號良好</string>
+    <string name="quality_fair">訊號普通</string>
+    <string name="quality_weak">訊號微弱</string>
+
+    <string name="saving">測量結束 · 儲存中</string>
+    <string name="too_few">取樣點不足</string>
+    <string name="signal_log">訊號與日誌</string>
+    <string name="allow_camera">請允許使用相機</string>
+    <string name="camera_error">相機異常 · 查看日誌</string>
+    <string name="uploaded">測量結束 · 已上傳</string>
+    <string name="saved_upload_failed">已儲存 · 上傳失敗</string>
+    <string name="save_upload_failed">儲存和上傳皆失敗</string>
+    <string name="save_failed">儲存失敗 · 查看日誌</string>
+
+    <string name="camera">相機</string>
+    <string name="grid">網格</string>
+    <string name="beats">搏動次數</string>
+    <string name="cancel">取消</string>
+    <string name="ok">確定</string>
+
+    <string name="log_camera_ready">相機 %1$s 已就緒 · 影格率 %2$s</string>
+    <string name="log_start">開始測量 · %1$s · %2$d fps · %3$s · 預覽 %4$s</string>
+    <string name="log_stage">階段 %1$d/%2$d · %3$s（%4$s）</string>
+    <string name="log_stop">測量結束 · %1$d 個取樣點</string>
+    <string name="log_saved">已儲存 %1$s（%2$d KB）</string>
+    <string name="log_upload">上傳 · HTTP %1$d（%2$d KB）</string>
+    <string name="log_save_error">儲存或上傳發生錯誤 · %1$s</string>
+    <string name="log_camera_error">相機異常 · %1$s</string>
+    <string name="continuous">連續</string>
+    <string name="seconds">%1$d 秒</string>
+    <string name="stage">階段</string>
+    <string name="error_disconnected">相機連線已中斷</string>
+    <string name="error_code">錯誤代碼 %1$d</string>
+    <string name="error_open">無法啟動相機 · %1$s</string>
+    <string name="error_configuration">無法設定工作階段</string>
+    <string name="error_session">工作階段錯誤 · %1$s</string>
+    <string name="error_stage">無法套用階段設定 · %1$s</string>
+    <string name="error_timeout">相機無回應</string>
+    <string name="interference">已偵測到接觸\n受干擾，無法判斷心率</string>
+    <string name="filtered">去除干擾後的估計值</string>
+    <string name="log_windows">分析 %1$d 次 · 顯示心率 %2$d 次 · 干擾未顯示 %3$d 次 · 校正後顯示 %4$d 次</string>
+    <string name="diagnosing">正在檢查相機</string>
+    <string name="diagnostic">相機檢測</string>
+    <string name="hrm_ready">已偵測到 HRM 更新和距離 · 查看日誌</string>
+    <string name="hrm_no_depth">已偵測到 HRM 更新 · 距離未知</string>
+    <string name="hrm_slow">HRM 更新過慢或已停止</string>
+    <string name="hrm_missing">沒有可用的 HRM 資料</string>
+    <string name="no_frames">沒有收到相機影格</string>
+    <string name="raw_next">點選開始測量可記錄原始資料</string>
+    <string name="no_fixed_fps">沒有可比較的固定影格率</string>
+    <string name="open_settings">開啟設定</string>
+    <string name="generic_guide">請確認本機背面雷射對焦感測器的位置，輕放指尖。</string>
+    <string name="experiment">實驗性估算</string>
+    <string name="luma_title">請用指尖覆蓋後置鏡頭</string>
+    <string name="luma_guide">請在明亮穩定的光線下保持靜止至少 10 秒。</string>
+    <string name="luma_consent">關閉閃光燈，讀取中央像素 30 秒。僅在本機儲存亮度與顏色平均值、時間及結果，不儲存影像。估算未經驗證，可能受光線或動作影響。</string>
+    <string name="prepare">準備中 · %1$d%%</string>
+    <string name="uncertain">正在檢查訊號\n請保持靜止</string>
+    <string name="nearer">請靠近感測器</string>
+    <string name="no_depth">無距離資料 · 檢查位置</string>
+    <string name="options">選項</string>
+    <string name="low_power">省電模式 · 優先 30 fps</string>
+    <string name="auto_upload">自動傳送 LAF 記錄至電腦</string>
+    <string name="feedback">定時結束時震動</string>
+    <string name="history">歷史記錄</string>
+    <string name="history_empty">暫無記錄</string>
+    <string name="skipped">無法讀取 %1$d 個檔案</string>
+    <string name="trend">中位數趨勢 · 僅 LAF · bpm</string>
+    <string name="stats">平均 %1$.1f · 中位數 %2$.1f bpm</string>
+    <string name="coverage">顯示 %1$d/%2$d 次 (%3$s)</string>
+    <string name="send">傳送至電腦</string>
+    <string name="retrying">正在傳送已儲存的檔案</string>
+    <string name="local_saved">已儲存至裝置</string>
+    <string name="upload_only">已傳送 · 本機儲存失敗</string>
+    <string name="raw_signal">原始訊號</string>
+    <string name="live_tail">最近 60 秒</string>
+    <string name="final_summary">記錄摘要</string>
+</resources>

@@ -1,0 +1,12 @@
+# Local recordings, plots and generated files
+/.local_artifact/
+/reference/
+/android/out/
+/android/watch/out/
+/android/debug.keystore
+/android/sdk.local.txt
+*.apk
+*.keystore
+*.jks
+__pycache__/
+*.py[cod]

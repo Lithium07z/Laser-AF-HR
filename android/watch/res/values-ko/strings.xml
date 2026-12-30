@@ -1,0 +1,10 @@
+<resources>
+    <string name="ready">비교용 심박수</string>
+    <string name="waiting">신호 대기 중</string>
+    <string name="start">시작</string>
+    <string name="stop">중지</string>
+    <string name="permission">심박수 권한을 허용하세요</string>
+    <string name="unavailable">센서 연결 실패</string>
+    <string name="failed">CSV 저장 실패</string>
+    <string name="saved">%1$d개 저장 완료</string>
+</resources>

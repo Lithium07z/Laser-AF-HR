@@ -1,0 +1,10 @@
+<resources>
+    <string name="ready">Heart rate reference</string>
+    <string name="waiting">Waiting for a reading</string>
+    <string name="start">Start</string>
+    <string name="stop">Stop</string>
+    <string name="permission">Allow heart rate access</string>
+    <string name="unavailable">Sensor unavailable</string>
+    <string name="failed">Cannot save CSV</string>
+    <string name="saved">Saved · %1$d readings</string>
+</resources>

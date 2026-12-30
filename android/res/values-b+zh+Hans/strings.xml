@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="capture_modes">
+        <item>实时测量</item>
+        <item>记录 30 秒</item>
+        <item>记录 60 秒</item>
+        <item>帧率对比</item>
+        <item>对焦模式对比</item>
+        <item>相机实验 30 秒</item>
+    </string-array>
+    <string-array name="focus_modes">
+        <item>连续对焦（视频）</item>
+        <item>连续对焦（照片）</item>
+        <item>自动</item>
+        <item>关闭</item>
+    </string-array>
+    <string-array name="setting_labels">
+        <item>测量模式</item>
+        <item>帧率</item>
+        <item>自动对焦</item>
+    </string-array>
+
+    <string name="language">语言</string>
+    <string name="system_default">跟随系统</string>
+    <string name="log">日志</string>
+    <string name="settings">测量设置</string>
+    <string name="sweep">依次切换</string>
+    <string name="start">开始测量</string>
+    <string name="stop">停止测量</string>
+
+    <string name="ready">准备就绪</string>
+    <string name="no_camera">未找到兼容的摄像头</string>
+    <string name="opening">正在打开摄像头</string>
+    <string name="guide_title">请将指尖轻放\n在传感器上</string>
+    <string name="guide_detail">轻轻盖住闪光灯\n正上方的黑色圆圈。</string>
+    <string name="collecting">正在采集信号</string>
+    <string name="recording">正在记录</string>
+    <string name="live">实时测量中</string>
+    <string name="no_sensor_data">无传感器数据</string>
+    <string name="waiting_contact">等待指尖接触</string>
+
+    <string name="quality_excellent">信号极佳</string>
+    <string name="quality_good">信号良好</string>
+    <string name="quality_fair">信号一般</string>
+    <string name="quality_weak">信号弱</string>
+
+    <string name="saving">测量结束 · 正在保存</string>
+    <string name="too_few">采样点不足</string>
+    <string name="signal_log">信号与日志</string>
+    <string name="allow_camera">请允许使用摄像头</string>
+    <string name="camera_error">摄像头出错 · 查看日志</string>
+    <string name="uploaded">测量结束 · 已上传</string>
+    <string name="saved_upload_failed">已保存 · 上传失败</string>
+    <string name="save_upload_failed">保存和上传均失败</string>
+    <string name="save_failed">保存失败 · 查看日志</string>
+
+    <string name="camera">摄像头</string>
+    <string name="grid">网格</string>
+    <string name="beats">搏动次数</string>
+    <string name="cancel">取消</string>
+    <string name="ok">确定</string>
+
+    <string name="log_camera_ready">摄像头 %1$s 已就绪 · 帧率 %2$s</string>
+    <string name="log_start">开始测量 · %1$s · %2$d fps · %3$s · 预览 %4$s</string>
+    <string name="log_stage">阶段 %1$d/%2$d · %3$s（%4$s）</string>
+    <string name="log_stop">测量结束 · %1$d 个采样点</string>
+    <string name="log_saved">已保存 %1$s（%2$d KB）</string>
+    <string name="log_upload">上传 · HTTP %1$d（%2$d KB）</string>
+    <string name="log_save_error">保存或上传出错 · %1$s</string>
+    <string name="log_camera_error">摄像头出错 · %1$s</string>
+    <string name="continuous">连续</string>
+    <string name="seconds">%1$d 秒</string>
+    <string name="stage">阶段</string>
+    <string name="error_disconnected">摄像头连接已断开</string>
+    <string name="error_code">错误代码 %1$d</string>
+    <string name="error_open">无法打开摄像头 · %1$s</string>
+    <string name="error_configuration">无法配置会话</string>
+    <string name="error_session">会话错误 · %1$s</string>
+    <string name="error_stage">无法应用阶段设置 · %1$s</string>
+    <string name="error_timeout">摄像头无响应</string>
+    <string name="interference">已检测到接触\n受干扰，无法判断心率</string>
+    <string name="filtered">去除干扰后的估计值</string>
+    <string name="log_windows">分析 %1$d 次 · 显示心率 %2$d 次 · 干扰未显示 %3$d 次 · 校正后显示 %4$d 次</string>
+    <string name="diagnosing">正在检查相机</string>
+    <string name="diagnostic">相机检测</string>
+    <string name="hrm_ready">已检测到 HRM 更新和距离 · 查看日志</string>
+    <string name="hrm_no_depth">已检测到 HRM 更新 · 距离未知</string>
+    <string name="hrm_slow">HRM 更新过慢或已停止</string>
+    <string name="hrm_missing">没有可用的 HRM 数据</string>
+    <string name="no_frames">没有收到摄像头画面</string>
+    <string name="raw_next">点击开始测量可记录原始数据</string>
+    <string name="no_fixed_fps">没有可比较的固定帧率</string>
+    <string name="open_settings">打开设置</string>
+    <string name="generic_guide">请确认本机背面激光对焦传感器的位置，轻放指尖。</string>
+    <string name="experiment">实验性估算</string>
+    <string name="luma_title">请用指尖覆盖后置镜头</string>
+    <string name="luma_guide">请在明亮稳定的光线下保持静止至少 10 秒。</string>
+    <string name="luma_consent">关闭闪光灯，读取中央像素 30 秒。仅在本地保存亮度与颜色均值、时间及结果，不保存图像。估算未经验证，可能受光线或动作影响。</string>
+    <string name="prepare">准备中 · %1$d%%</string>
+    <string name="uncertain">正在检查信号\n请保持静止</string>
+    <string name="nearer">请靠近传感器</string>
+    <string name="no_depth">无距离数据 · 检查位置</string>
+    <string name="options">选项</string>
+    <string name="low_power">省电模式 · 优先 30 fps</string>
+    <string name="auto_upload">自动发送 LAF 记录到电脑</string>
+    <string name="feedback">定时结束时振动</string>
+    <string name="history">历史记录</string>
+    <string name="history_empty">暂无记录</string>
+    <string name="skipped">无法读取 %1$d 个文件</string>
+    <string name="trend">中位数趋势 · 仅 LAF · bpm</string>
+    <string name="stats">平均 %1$.1f · 中位数 %2$.1f bpm</string>
+    <string name="coverage">显示 %1$d/%2$d 次 (%3$s)</string>
+    <string name="send">发送到电脑</string>
+    <string name="retrying">正在发送已保存的文件</string>
+    <string name="local_saved">已保存在设备上</string>
+    <string name="upload_only">已发送 · 本地保存失败</string>
+    <string name="raw_signal">原始信号</string>
+    <string name="live_tail">最近 60 秒</string>
+    <string name="final_summary">记录摘要</string>
+</resources>
