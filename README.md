@@ -8,7 +8,7 @@ periodic signal in Samsung Camera2 metadata. It shows a waveform, records
 the underlying samples and reports a rate in beats per minute (BPM) when
 the signal passes its quality checks.
 
-**Research use only.** The estimate is unvalidated. A regular waveform can
+**Pulse estimates are unvalidated.** A regular waveform can
 come from interference. Do not use the result for medical decisions.
 The app does not measure blood oxygen saturation (SpO₂).
 
@@ -189,3 +189,7 @@ and local transfer tests without a phone or saved recordings.
 python -B -m unittest discover -s tests -v
 python -B .\tools\replay_contact.py
 ```
+
+## License
+
+Laser AF-HR is licensed under the [Apache License, Version 2.0](LICENSE) (`Apache-2.0`).

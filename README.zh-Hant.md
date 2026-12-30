@@ -4,7 +4,7 @@
 
 手機能否從後置相機對焦時回報的資料中偵測到指尖脈搏？Laser AF-HR 是一項 Android 實驗，嘗試在三星 Camera2 中繼資料中尋找週期性訊號。它會顯示波形、記錄對應的原始取樣點，並在訊號通過品質檢查時提供每分鐘搏動次數（BPM）。
 
-**僅供研究使用。** 估算結果未經驗證，規律的波形也可能來自干擾。請勿將結果用於醫療決策。本應用程式不測量血氧飽和度（SpO₂）。
+**脈搏估算結果未經驗證。** 規律的波形也可能來自干擾。請勿將結果用於醫療決策。本應用程式不測量血氧飽和度（SpO₂）。
 
 [下載手機版 APK](https://github.com/Lithium07z/Laser-AF-HR/releases/download/v1.0.0/Laser-AF-HR-v1.0.0.apk) · [查看 v1.0.0 發布頁面](https://github.com/Lithium07z/Laser-AF-HR/releases/tag/v1.0.0)
 
@@ -125,3 +125,7 @@ python .\tools\watch_reference.py .\.local_artifact --watch-offset-ms 0
 python -B -m unittest discover -s tests -v
 python -B .\tools\replay_contact.py
 ```
+
+## 授權條款
+
+Laser AF-HR 依 [Apache License 2.0](LICENSE)（`Apache-2.0`）授權。
