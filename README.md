@@ -12,7 +12,7 @@ the signal passes its quality checks.
 come from interference. Do not use the result for medical decisions.
 The app does not measure blood oxygen saturation (SpO₂).
 
-[Build the app](#build-the-app) · [Try a recording](#try-a-recording) · [Transfer to a PC](#transfer-to-a-pc) · [Analyze a recording](#analyze-a-recording)
+[Screenshots](#screenshots) · [Build the app](#build-the-app) · [Try a recording](#try-a-recording) · [Transfer to a PC](#transfer-to-a-pc) · [Analyze a recording](#analyze-a-recording)
 
 ## Download
 
@@ -26,6 +26,21 @@ This APK is for phones only and requires Android API level 29 or later.
 A local source build has a different debug signing key, so switching
 builds means uninstalling the app first. Back up your recordings before
 you uninstall.
+
+## Screenshots
+
+The **Ready** screen highlights the laser autofocus sensor above the flash
+on a Galaxy S24 Ultra. The other two screens show separate recordings at
+**00:12**. Both show a waveform. In the middle, the app shows a dash because
+the signal is weak. On the right, it displays a **Filtered estimate**.
+
+<p align="center">
+  <a href="docs/screenshots/ready.png"><img src="docs/screenshots/ready.png" width="32%" alt="Ready screen showing where to place a fingertip above the flash on a Galaxy S24 Ultra"></a>
+  <a href="docs/screenshots/weak-signal.png"><img src="docs/screenshots/weak-signal.png" width="32%" alt="Weak signal during a 30-second recording, with a waveform and a dash in place of BPM"></a>
+  <a href="docs/screenshots/filtered-estimate.png"><img src="docs/screenshots/filtered-estimate.png" width="32%" alt="A second recording at 12 seconds, with a waveform and a filtered estimate of 96.6 BPM"></a>
+</p>
+
+Select an image to enlarge it. Status messages may vary by app version.
 
 ## Will it work on my Galaxy?
 
@@ -103,6 +118,22 @@ Every mode uses only the LAF metadata that Camera2 reports. The app closes
 preview images without reading their pixels, saves no images and requests
 the flash off. When the metadata is missing, there is no camera-pixel
 fallback.
+
+<details>
+<summary>See the mode, frame rate and autofocus menus</summary>
+
+Under **Capture settings**, tap **Mode** to choose one of the five LAF
+modes. These screenshots show the settings used for both recordings above
+on a Galaxy S24 Ultra. The available frame rates and autofocus options
+depend on the selected camera.
+
+<p align="center">
+  <a href="docs/screenshots/modes.png"><img src="docs/screenshots/modes.png" width="32%" alt="Mode menu with 30 seconds selected. Other choices are Live, 60 seconds, FPS sweep and AF sweep."></a>
+  <a href="docs/screenshots/frame-rate.png"><img src="docs/screenshots/frame-rate.png" width="32%" alt="Frame rate menu with 60 fps selected and 30, 24 and 15 fps available"></a>
+  <a href="docs/screenshots/autofocus.png"><img src="docs/screenshots/autofocus.png" width="32%" alt="Autofocus menu with Continuous video selected and Continuous photo, Auto and Off available"></a>
+</p>
+
+</details>
 
 ## Transfer to a PC
 
