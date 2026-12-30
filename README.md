@@ -1,5 +1,7 @@
 # Laser AF-HR
 
+[English](README.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
+
 Can a phone detect a fingertip pulse from the data its rear camera reports
 while focusing? Laser AF-HR is an Android experiment that looks for a
 periodic signal in Samsung Camera2 metadata. It shows a waveform, records
@@ -11,6 +13,15 @@ come from interference. Do not use the result for medical decisions.
 The app does not measure blood oxygen saturation (SpO₂).
 
 [Build the app](#build-the-app) · [Try a recording](#try-a-recording) · [Transfer to a PC](#transfer-to-a-pc) · [Analyze a recording](#analyze-a-recording)
+
+## Download
+
+[Download the phone APK (v1.0.0)](https://github.com/Lithium07z/Laser-AF-HR/releases/download/v1.0.0/Laser-AF-HR-v1.0.0.apk) · [Release notes](https://github.com/Lithium07z/Laser-AF-HR/releases/tag/v1.0.0)
+
+This APK is for phones only and requires Android API level 29 or later.
+A local source build has a different debug signing key, so switching
+builds means uninstalling the app first. Back up your recordings before
+you uninstall.
 
 ## Will it work on my Galaxy?
 
