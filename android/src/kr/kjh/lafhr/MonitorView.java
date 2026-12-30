@@ -370,10 +370,6 @@ final class MonitorView extends LinearLayout {
         clickable(action, running ? 0xffb9344d : BLUE, 18,
                 v -> {
                     if (host.running) host.stopRun(true);
-                    else if (host.isLumaMode()) new AlertDialog.Builder(host)
-                            .setTitle(R.string.experiment).setMessage(R.string.luma_consent)
-                            .setNegativeButton(R.string.cancel, null)
-                            .setPositiveButton(R.string.start, (d, i) -> host.startRun()).show();
                     else host.startRun();
                 });
         int duration = 0;
@@ -391,7 +387,7 @@ final class MonitorView extends LinearLayout {
             timer.setText(duration == 0 ? "00:00" : "00:00 / " + clock(duration));
             progress(0);
             finished.setVisibility(GONE);
-            intervals.setVisibility(host.isLumaMode() ? GONE : VISIBLE);
+            intervals.setVisibility(VISIBLE);
             noSignal();
         }
     }
@@ -412,7 +408,7 @@ final class MonitorView extends LinearLayout {
     void started() {
         currentStage = -1;
         finished.setVisibility(GONE);
-        intervals.setVisibility(host.isLumaMode() ? GONE : VISIBLE);
+        intervals.setVisibility(VISIBLE);
         scroll.scrollTo(0, 0);
         settings();
         noSignal();
@@ -424,11 +420,10 @@ final class MonitorView extends LinearLayout {
         signalVisible = preparing = false;
         guide.setVisibility(VISIBLE);
         scope.setVisibility(GONE);
-        boolean pixels = host.isLumaMode() && !host.probing;
-        target.setVisibility(!pixels && knownLayout ? VISIBLE : GONE);
-        guide.setPadding(pixels || !knownLayout ? dp(18) : 0, 0, 0, 0);
-        title.setText(pixels ? R.string.luma_title : R.string.guide_title);
-        detail.setText(pixels ? R.string.luma_guide : knownLayout ? R.string.guide_detail : R.string.generic_guide);
+        target.setVisibility(knownLayout ? VISIBLE : GONE);
+        guide.setPadding(knownLayout ? 0 : dp(18), 0, 0, 0);
+        title.setText(R.string.guide_title);
+        detail.setText(knownLayout ? R.string.guide_detail : R.string.generic_guide);
         bpm.setText("—");
         quality.setText("");
         for (TextView number : numbers) number.setText("—");
@@ -476,15 +471,14 @@ final class MonitorView extends LinearLayout {
             status = duration > 0 ? host.getString(R.string.recording) : host.getString(R.string.live);
         } else if (!hasData && elapsed >= 4) {
             status = host.getString(R.string.no_sensor_data);
-        } else if (hasData && !host.isLumaMode() && dist > 30) {
+        } else if (hasData && dist > 30) {
             status = host.getString(R.string.nearer);
-        } else if (hasData && !host.isLumaMode() && dist < 0) {
+        } else if (hasData && dist < 0) {
             status = host.getString(R.string.no_depth);
         } else {
             status = host.getString(R.string.waiting_contact);
         }
         if (!state.getText().toString().equals(status)) state.setText(status);
-        if (host.isLumaMode()) return;
         if (raw.isAttachedToWindow()) raw.set(host.rawSignal(), NO_BEATS);
         if (preparing) showProgress();
         sensorInfo = String.format(Locale.US,
@@ -495,8 +489,7 @@ final class MonitorView extends LinearLayout {
 
     private void showProgress() {
         int progress = host.contact.progress();
-        if (host.isLumaMode()) quality.setText(R.string.collecting);
-        else if (progress < 100) quality.setText(host.getString(R.string.prepare, progress));
+        if (progress < 100) quality.setText(host.getString(R.string.prepare, progress));
         else quality.setText(R.string.uncertain);
     }
 
@@ -569,39 +562,14 @@ final class MonitorView extends LinearLayout {
 
     void summary(Recording entry) {
         intervals.setVisibility(GONE);
-        int scope = host.isLumaMode() ? R.string.experiment : "LIVE".equals(entry.mode) ? R.string.live_tail : 0;
-        finished.setText(entry.title(host) + (scope == 0 ? "" : "\n" + host.getString(scope)));
+        finished.setText(entry.title(host)
+                + ("LIVE".equals(entry.mode) ? "\n" + host.getString(R.string.live_tail) : ""));
         finished.setVisibility(VISIBLE);
         title.setText(R.string.final_summary);
         detail.setText(entry.summary(host));
         target.setVisibility(GONE);
         guide.setPadding(dp(18), 0, 0, 0);
         scroll.scrollTo(0, 0);
-    }
-
-    void lumaTick(LumaEstimator.Sample[] samples, double span, LumaEstimator.Sample last) {
-        tick(samples.length > 0, last != null && SystemClock.elapsedRealtime() - last.arrivalMs < 550, 0, -1);
-        if (raw.isAttachedToWindow()) {
-            float[] values = new float[samples.length];
-            for (int i = 0; i < values.length; i++) values[i] = (float) samples[i].y;
-            raw.set(values, NO_BEATS);
-        }
-        if (samples.length > 0 && span < LumaEstimator.MIN_MS) {
-            collecting();
-            quality.setText(host.getString(R.string.prepare, (int) (100 * span / LumaEstimator.MIN_MS)));
-        }
-        if (last != null) {
-            sensorInfo = String.format(Locale.US, "Y   %.1f     Cr   %.1f     %.1f fps\n", last.y, last.cr, host.cameraHz());
-            info.setText(sensorInfo);
-        }
-    }
-
-    void lumaResult(LumaEstimator.Result result) {
-        if (result == null) { collecting(); return; }
-        boolean shown = Double.isFinite(result.bpm);
-        bpm.setText(shown ? String.format(Locale.US, "%.0f", result.bpm) : "—");
-        quality.setText(shown ? R.string.experiment : R.string.uncertain);
-        trace.set(result.wave, NO_BEATS);
     }
 
     void showHistory(Recording.History history) {
@@ -614,7 +582,7 @@ final class MonitorView extends LinearLayout {
         int n = 0;
         for (int i = history.entries.size() - 1; i >= 0; i--) {
             Recording r = history.entries.get(i);
-            if (Double.isFinite(r.median) && !"CAMERA_LUMA_30s".equals(r.mode)) medians[n++] = (float) r.median;
+            if (Double.isFinite(r.median)) medians[n++] = (float) r.median;
         }
         if (n > 1) {
             body.addView(label(host.getString(R.string.trend) + String.format(Locale.US,
@@ -658,11 +626,9 @@ final class MonitorView extends LinearLayout {
         ScrollView wrap = new ScrollView(host);
         LinearLayout contents = column();
         contents.setPadding(dp(22), dp(15), dp(22), dp(12));
-        contents.addView(label("Camera2   /   " + (host.isLumaMode() ? "luma-periodicity-1" : MainActivity.PROCESSING),
-                13, BLUE, true));
+        contents.addView(label("Camera2   /   " + MainActivity.PROCESSING, 13, BLUE, true));
         if (host.running && !host.probing) {
-            contents.addView(label(host.getString(R.string.raw_signal) + (host.isLumaMode() ? " · Y" : " · h0"),
-                    13, MUTED, false));
+            contents.addView(label(host.getString(R.string.raw_signal) + " · h0", 13, MUTED, false));
             raw.set(null, NO_BEATS);
             contents.addView(raw, FILL, dp(100));
         }

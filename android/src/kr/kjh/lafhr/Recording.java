@@ -89,16 +89,18 @@ final class Recording {
             try {
                 JSONObject root = new JSONObject(new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8));
                 JSONObject meta = root.getJSONObject("meta");
-                JSONArray data = root.optJSONArray("lafRows");
-                if (data == null) data = root.optJSONArray("lumaRows");
-                if (data == null && !root.has("diagnostics")) continue;
-                JSONArray estimates = root.optJSONArray("liveEstimates");
+                String mode = meta.optString("mode", "");
+                JSONArray rows = root.optJSONArray("lafRows"), estimates = root.optJSONArray("liveEstimates");
+                JSONArray first = rows == null ? null : rows.optJSONArray(0);
+                boolean diagnosticsOnly = rows == null && estimates == null
+                        && root.optJSONObject("diagnostics") != null;
+                if (!CameraPlan.listed(mode, first == null ? 0 : first.length(), diagnosticsOnly)) continue;
                 List<JSONObject> points = new ArrayList<>();
                 if (estimates != null) {
                     for (int i = 0; i < estimates.length(); i++) points.add(estimates.getJSONObject(i));
                 }
-                history.entries.add(new Recording(f, meta.optString("mode", ""),
-                        meta.optLong("startEpochMs", f.lastModified()), data == null ? 0 : data.length(), points));
+                history.entries.add(new Recording(f, mode, meta.optLong("startEpochMs", f.lastModified()),
+                        rows == null ? 0 : rows.length(), points));
             } catch (java.io.IOException | JSONException | SecurityException unreadable) {
                 history.unreadable++;
             }
@@ -107,40 +109,29 @@ final class Recording {
     }
 
     static byte[] encode(JSONObject meta, JSONObject diagnostics, List<JSONObject> estimates,
-                         List<MainActivity.SampleRow> rows, List<LumaEstimator.Sample> luma) throws JSONException {
+                         List<MainActivity.SampleRow> rows) throws JSONException {
         JSONObject root = new JSONObject();
         root.put("meta", meta);
         root.put("diagnostics", diagnostics);
-        boolean hasRows = rows != null || luma != null;
-        if (hasRows) root.put("liveEstimates", new JSONArray(estimates));
+        if (rows != null) root.put("liveEstimates", new JSONArray(estimates));
         String head = root.toString(); // Android returns null when a value cannot be encoded
         if (head == null) throw new JSONException("Unencodable value");
-        if (!hasRows) return head.getBytes(StandardCharsets.UTF_8);
+        if (rows == null) return head.getBytes(StandardCharsets.UTF_8);
         // Write numeric rows directly to avoid retaining thousands of boxed JSON numbers.
         StringBuilder json = new StringBuilder(head);
         json.setLength(json.length() - 1);
-        if (luma != null) {
-            json.append(",\"lumaRows\":[");
-            for (int i = 0; i < luma.size(); i++) {
-                LumaEstimator.Sample s = luma.get(i);
-                if (i != 0) json.append(',');
-                json.append('[').append(s.sensorMs).append(',').append(s.arrivalMs).append(',')
-                        .append(s.y).append(',').append(s.cr).append(']');
+        json.append(",\"lafRows\":[");
+        for (int i = 0; i < rows.size(); i++) {
+            MainActivity.SampleRow r = rows.get(i);
+            if (i != 0) json.append(',');
+            json.append('[').append(r.stageIdx).append(',').append(r.trelMs).append(',')
+                    .append(r.sensorTsMs).append(',').append(r.monoTsMs).append(',').append(r.hrmDup);
+            for (int j = 0; j < 9; j++) {
+                float val = r.hrm != null && j < r.hrm.length && Float.isFinite(r.hrm[j]) ? r.hrm[j] : 0f;
+                json.append(',').append((double) val);
             }
-        } else {
-            json.append(",\"lafRows\":[");
-            for (int i = 0; i < rows.size(); i++) {
-                MainActivity.SampleRow r = rows.get(i);
-                if (i != 0) json.append(',');
-                json.append('[').append(r.stageIdx).append(',').append(r.trelMs).append(',')
-                        .append(r.sensorTsMs).append(',').append(r.monoTsMs).append(',').append(r.hrmDup);
-                for (int j = 0; j < 9; j++) {
-                    float val = r.hrm != null && j < r.hrm.length && Float.isFinite(r.hrm[j]) ? r.hrm[j] : 0f;
-                    json.append(',').append((double) val);
-                }
-                json.append(',').append(r.validZones).append(',').append(r.medDistMm).append(',')
-                        .append(r.afState).append(',').append(r.expUs).append(',').append(r.iso).append(']');
-            }
+            json.append(',').append(r.validZones).append(',').append(r.medDistMm).append(',')
+                    .append(r.afState).append(',').append(r.expUs).append(',').append(r.iso).append(']');
         }
         return json.append("]}").toString().getBytes(StandardCharsets.UTF_8);
     }

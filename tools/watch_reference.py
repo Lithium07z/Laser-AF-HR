@@ -19,7 +19,7 @@ MIN_EVENTS = 3
 EXPIRY_MS = 550
 VISIBLE = ("paired", "insufficient_watch")
 PHONE_FIELDS = ("epochMs", "stageIdx", "contact", "startEpochMs", "endEpochMs", "updates",
-                "bpm", "sqi", "interferenceHz", "recoveredHz", "late", "reason", "confidence", "gridRmsMs", "periodicity",
+                "bpm", "sqi", "interferenceHz", "recoveredHz", "late", "reason", "confidence", "gridRmsMs",
                 "dispatchEpochMs", "dspStartEpochMs", "dspEndEpochMs")
 FIELDS = PHONE_FIELDS + ("watchCount", "watchMedianBpm", "phoneMinusWatchBpm", "status")
 
@@ -159,6 +159,12 @@ def choose_watch(estimates, watches):
     return (matches[0], "matched") if matches else (None, "unmatched")
 
 
+def is_laf(capture):
+    """Other recordings can carry liveEstimates. Every LAF build so far has an app name in laf-hr-*."""
+    meta = capture.get("meta")
+    return isinstance(meta, dict) and str(meta.get("app")).startswith("laf-hr-")
+
+
 def inspect_capture(phone, capture, watches, offset, batch):
     meta = capture["meta"]
     estimates = capture["liveEstimates"]
@@ -201,15 +207,20 @@ def main():
             watches = {p.name: read_watch(p, offset) for p in watch_paths}
             rows = []
             for name, capture in captures(sorted(args.phone.glob("*.json")), "liveEstimates"):
+                if not is_laf(capture):
+                    print(f"Skipping {name} (not a LAF recording)", file=sys.stderr)
+                    continue
                 stats, _ = inspect_capture(Path(name), capture, watches, offset, True)
                 rows.append(stats)
             if not rows:
-                raise ValueError("No phone captures with liveEstimates")
+                raise ValueError("No LAF recordings with liveEstimates")
             fields = list(rows[0])
         else:
             capture = json.loads(args.phone.read_bytes())
             if "liveEstimates" not in capture:
                 raise ValueError("phone capture lacks liveEstimates")
+            if not is_laf(capture):
+                raise ValueError("phone file is not a LAF recording")
             watches = {args.watch.name: read_watch(args.watch, offset)} if args.watch else {}
             _, rows = inspect_capture(args.phone, capture, watches, offset, False)
             fields = FIELDS

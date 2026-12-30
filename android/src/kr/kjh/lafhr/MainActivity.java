@@ -50,13 +50,13 @@ import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/** Laser AF-HR v4. Flash stays off. Only the separate opt-in camera experiment reads pixels. */
+/** Laser AF-HR v4. Flash stays off. Preview images close without their pixels being read. */
 public class MainActivity extends Activity {
     static final String TAG = "LAFHR";
     static final String UPLOAD_URL = "http://127.0.0.1:8000/upload";
     static final int STAGE_SEC = 15;
 
-    static final String[] MODES = {"LIVE", "REC_30s", "REC_60s", "SWEEP_FPS", "SWEEP_AF", "CAMERA_LUMA_30s"};
+    static final String[] MODES = {"LIVE", "REC_30s", "REC_60s", "SWEEP_FPS", "SWEEP_AF"};
     static final String[] AF_NAMES = {"CONT_VID", "CONT_PIC", "AF_AUTO", "AF_OFF"};
     static final int[] AF_CODES = {
             CameraMetadata.CONTROL_AF_MODE_CONTINUOUS_VIDEO,
@@ -81,7 +81,7 @@ public class MainActivity extends Activity {
     boolean lowPower;
     private LafDecoder.Reader decoder;
     private List<CameraPlan.Stats> captureStats = new ArrayList<>(); // one per stage of the last run
-    private boolean lumaStats, loadingHistory;
+    private boolean loadingHistory;
     private String failure; // stays visible beside the save and upload status of the same run
     private int dspErrors;
     int camIdx = 0;
@@ -92,15 +92,9 @@ public class MainActivity extends Activity {
 
     MonitorView monitor;
     static final String PROCESSING = "v6-phase-lock-4";
-    final LumaSession luma = new LumaSession();
-    final Runnable expireLuma = () -> {
-        if (this.running && isLumaMode()) monitor.collecting();
-    };
     private final ExecutorService storage = Executors.newSingleThreadExecutor();
     private final ExecutorService uploads = Executors.newSingleThreadExecutor();
     boolean autoUpload, completionHaptic;
-
-    boolean isLumaMode() { return "CAMERA_LUMA_30s".equals(MODES[modeIdx]); }
 
     void preferences(boolean power, boolean upload, boolean haptic) {
         if (running) return;
@@ -265,7 +259,7 @@ public class MainActivity extends Activity {
         lowPower = prefs.getBoolean("lowPower", false);
         if (b != null) {
             lowPower = b.getBoolean("lowPower", lowPower);
-            modeIdx = b.getInt("mode", modeIdx);
+            modeIdx = CameraPlan.savedIndex(b.getInt("mode", modeIdx), MODES.length, modeIdx);
             afIdx = b.getInt("focus", afIdx);
         }
         monitor = new MonitorView(this);
@@ -415,7 +409,7 @@ public class MainActivity extends Activity {
 
     /** A message about missing or slow metadata in the current stage, or zero. */
     int captureProblem() {
-        if (lumaStats || currentStageIdx >= captureStats.size()) return 0;
+        if (currentStageIdx >= captureStats.size()) return 0;
         String status = captureStats.get(currentStageIdx).status(SystemClock.elapsedRealtime());
         return CameraPlan.rank(status) < CameraPlan.USABLE ? statusText(status) : 0;
     }
@@ -533,14 +527,13 @@ public class MainActivity extends Activity {
         return new JSONObject(values);
     }
 
-    /** One entry per started stage. Camera experiment entries omit the HRM fields. */
+    /** One entry per started stage. */
     private List<Map<String, Object>> captureSummaries() {
         List<Map<String, Object>> summaries = new ArrayList<>();
         for (int i = 0; i < captureStats.size() && i <= currentStageIdx; i++) {
             Map<String, Object> values = new LinkedHashMap<>();
             values.put("stageIdx", i);
-            values.putAll(lumaStats ? captureStats.get(i).camera()
-                    : captureStats.get(i).summary(SystemClock.elapsedRealtime()));
+            values.putAll(captureStats.get(i).summary(SystemClock.elapsedRealtime()));
             summaries.add(values);
         }
         return summaries;
@@ -548,7 +541,7 @@ public class MainActivity extends Activity {
 
     /** A run without a single valid HRM value means the stored profile needs a new check. */
     private void reviewProfile(long nowMs) {
-        if (lumaStats || nowMs - startMonoMs < 4000) return;
+        if (nowMs - startMonoMs < 4000) return;
         for (CameraPlan.Stats stats : captureStats) if (stats.rank(nowMs) >= CameraPlan.HAS_HRM) return;
         clearProfile();
     }
@@ -577,11 +570,9 @@ public class MainActivity extends Activity {
 
     /** Requested settings, then the reported focus and the measured rate. Status codes match the file. */
     private static String statLine(Map<String, Object> v) {
-        String line = String.format(Locale.US, "%s fps %s → %.1f fps %s", v.get("requestedFps"),
-                focusName(v.get("requestedAfMode")), v.get("cameraHz"), focusName(v.get("reportedAfMode")));
-        if (!v.containsKey("status")) return line;
-        return line + String.format(Locale.US, " · %s · HRM[%d] %.2f Hz · depth %d/%d",
-                v.getOrDefault("error", v.get("status")), v.get("hrmLength"),
+        return String.format(Locale.US, "%s fps %s → %.1f fps %s · %s · HRM[%d] %.2f Hz · depth %d/%d",
+                v.get("requestedFps"), focusName(v.get("requestedAfMode")), v.get("cameraHz"),
+                focusName(v.get("reportedAfMode")), v.getOrDefault("error", v.get("status")), v.get("hrmLength"),
                 v.get("distinctHrmHz"), v.get("validDepthFrames"), v.get("frames"));
     }
 
@@ -591,7 +582,7 @@ public class MainActivity extends Activity {
         String m = MODES[modeIdx];
         if ("LIVE".equals(m)) {
             plan.add(new StageSpec("LIVE_" + fpsLabel(curFps) + "fps", curFps, AF_CODES[afIdx], AF_NAMES[afIdx], 0));
-        } else if ("REC_30s".equals(m) || isLumaMode()) {
+        } else if ("REC_30s".equals(m)) {
             plan.add(new StageSpec(fpsLabel(curFps) + "fps_" + AF_NAMES[afIdx], curFps, AF_CODES[afIdx], AF_NAMES[afIdx], 30));
         } else if ("REC_60s".equals(m)) {
             plan.add(new StageSpec(fpsLabel(curFps) + "fps_" + AF_NAMES[afIdx], curFps, AF_CODES[afIdx], AF_NAMES[afIdx], 60));
@@ -621,7 +612,7 @@ public class MainActivity extends Activity {
             monitor.status(getString(R.string.no_camera));
             return;
         }
-        if (!isLumaMode() && !checked) {
+        if (!checked) {
             beginProbe(true);
             return;
         }
@@ -650,8 +641,6 @@ public class MainActivity extends Activity {
         estimates.clear();
         contact.reset();
         liveController.start(runId);
-        lumaStats = isLumaMode();
-        if (lumaStats) luma.reset();
         decoder = new LafDecoder.Reader();
         captureStats = new ArrayList<>();
         for (StageSpec st : stages) {
@@ -678,14 +667,7 @@ public class MainActivity extends Activity {
             dummyReader = ImageReader.newInstance(dummySize.getWidth(), dummySize.getHeight(), ImageFormat.YUV_420_888, 4);
             dummyReader.setOnImageAvailableListener(r -> {
                 Image img = r.acquireNextImage();
-                if (img == null) return;
-                try {
-                    if (running && r == dummyReader && isLumaMode()) {
-                        luma.offer(img, SystemClock.elapsedRealtimeNanos());
-                    }
-                } finally {
-                    img.close();
-                }
+                if (img != null) img.close();
             }, camHandler);
 
             Handler owner = camHandler;
@@ -720,7 +702,7 @@ public class MainActivity extends Activity {
         ui.post(() -> {
             if (!running || probing || owner != camHandler) return;
             log(getString(R.string.log_camera_error, error));
-            if (!isLumaMode()) clearProfile();
+            clearProfile();
             failure = getString(R.string.camera_error);
             stopRun(true);
             monitor.status(failure);
@@ -814,10 +796,6 @@ public class MainActivity extends Activity {
                 if (sp > 0.15) liveCamHz = (liveCamTsNs.size() - 1) / sp;
             }
 
-            if (isLumaMode()) {
-                stats.frame(sensorNs);
-                return;
-            }
             LafDecoder.ExtractedFrame ex = decoder.read(res);
             liveMedDistMm = ex.medianDistMm;
             stats.observe(sensorNs, monoNs / 1_000_000L, ex.hrmValues, ex.wrongHrmType,
@@ -883,7 +861,6 @@ public class MainActivity extends Activity {
         long stopMs = SystemClock.elapsedRealtime();
         for (CameraPlan.Stats stats : captureStats) stats.end(stopMs);
         ui.removeCallbacks(tick);
-        ui.removeCallbacks(expireLuma);
         liveController.stop();
         if (camHandler != null) camHandler.removeCallbacksAndMessages(null);
         try {
@@ -910,8 +887,7 @@ public class MainActivity extends Activity {
         synchronized (dataLock) {
             copy = new ArrayList<>(recorded);
         }
-        List<LumaEstimator.Sample> pixels = isLumaMode() ? luma.copy() : null;
-        int rowCount = pixels == null ? copy.size() : pixels.size();
+        int rowCount = copy.size();
         log(getString(R.string.log_stop, rowCount));
         int windows = 0, shown = 0, blocked = 0, filtered = 0;
         for (JSONObject point : estimates) {
@@ -942,7 +918,7 @@ public class MainActivity extends Activity {
         }
         List<JSONObject> live = new ArrayList<>(estimates);
         monitor.summary(new Recording(null, MODES[modeIdx], startEpochMs, rowCount, live));
-        saveCapture(planCopy, live, pixels == null ? copy : null, pixels, rowCount);
+        saveCapture(planCopy, live, copy);
     }
 
     @Override
@@ -979,7 +955,6 @@ public class MainActivity extends Activity {
             }
             return;
         }
-        if (isLumaMode()) { updateLuma(); return; }
         int stage = currentStageIdx;
         long now = SystemClock.elapsedRealtime();
         ContactWindow.Attempt attempt = liveController.tick(now, stage);
@@ -1049,92 +1024,27 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void updateLuma() {
-        int id = runId;
-        long now = SystemClock.elapsedRealtime();
-        int gen = luma.generation();
-        LumaEstimator.Sample[] w = luma.window(now);
-        int n = w.length;
-        double span = n == 0 ? 0 : w[n - 1].sensorMs - w[0].sensorMs;
-        monitor.lumaTick(w, span, luma.latest());
-        if (span < LumaEstimator.MIN_MS) {
-            ui.removeCallbacks(expireLuma);
-            recordLuma(w, now, 0, 0, null, n == 0 ? "no_contact" : "collecting");
-            return;
-        }
-        if (!luma.begin(w[n - 1].sensorMs)) return;
-        dspExec.execute(() -> {
-            long begin = SystemClock.elapsedRealtime();
-            LumaEstimator.Result result = LumaEstimator.estimate(w);
-            long end = SystemClock.elapsedRealtime();
-            ui.post(() -> {
-                if (!running || id != runId || !isLumaMode() || probing) return;
-                luma.busy = false;
-                if (gen != luma.generation()) return;
-                long remaining = (long) Math.ceil(w[n - 1].arrivalMs + LumaEstimator.FRESH_MS)
-                        - SystemClock.elapsedRealtime();
-                ui.removeCallbacks(expireLuma);
-                boolean late = remaining <= 0;
-                if (late) monitor.collecting();
-                else {
-                    monitor.lumaResult(result);
-                    ui.postDelayed(expireLuma, remaining);
-                }
-                recordLuma(w, now, begin, end, late ? null : result,
-                        late ? "late" : result != null && Double.isFinite(result.bpm) ? "shown" : "low_confidence");
-            });
-        });
-    }
-
-    private void recordLuma(LumaEstimator.Sample[] w, long dispatch, long begin, long end,
-                            LumaEstimator.Result result, String reason) {
-        try {
-            long offset = startEpochMs - startMonoMs;
-            JSONObject pt = new JSONObject();
-            pt.put("epochMs", offset + SystemClock.elapsedRealtime());
-            pt.put("stageIdx", 0);
-            pt.put("contact", w.length > 0);
-            pt.put("reason", reason);
-            if (begin != 0) {
-                pt.put("startEpochMs", offset + Math.round(w[0].arrivalMs));
-                pt.put("endEpochMs", offset + Math.round(w[w.length - 1].arrivalMs));
-                pt.put("dispatchEpochMs", offset + dispatch);
-                pt.put("dspStartEpochMs", offset + begin);
-                pt.put("dspEndEpochMs", offset + end);
-                pt.put("updates", w.length);
-            }
-            if ("late".equals(reason)) pt.put("late", true);
-            pt.put("bpm", result != null && Double.isFinite(result.bpm) ? result.bpm : JSONObject.NULL);
-            pt.put("sqi", JSONObject.NULL);
-            if (result != null && Double.isFinite(result.score)) pt.put("periodicity", result.score);
-            estimates.addLast(pt);
-        } catch (org.json.JSONException e) {
-            Log.w(TAG, "luma", e);
-        }
-    }
-
     // Snapshot mutable settings on the UI thread. Serialization and all I/O are asynchronous.
     void saveDiagnostic() {
-        saveCapture(null, null, null, null, 0);
+        saveCapture(null, null, null);
     }
 
-    private void saveCapture(List<StageSpec> plan, List<JSONObject> live, List<SampleRow> rows,
-                             List<LumaEstimator.Sample> pixels, int count) {
+    private void saveCapture(List<StageSpec> plan, List<JSONObject> live, List<SampleRow> rows) {
         boolean diagnostic = plan == null;
         int id = runId;
         long epoch = diagnostic ? System.currentTimeMillis() : startEpochMs;
         // As in earlier v4 files the name holds the stop time. meta.startEpochMs holds the start.
         String stamp = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date());
         String mode = diagnostic ? "DIAGNOSTIC" : MODES[modeIdx];
-        boolean send = autoUpload && !diagnostic && pixels == null;
+        boolean send = autoUpload && !diagnostic;
         JSONObject meta = new JSONObject();
         JSONObject report = cameraDiagnostics();
         try {
-            meta.put("app", pixels != null ? "laf-camera-luma-experimental-v1" : "laf-hr-only-v4");
+            meta.put("app", "laf-hr-only-v4");
             meta.put("model", Build.MODEL);
             meta.put("sdk", Build.VERSION.SDK_INT);
             meta.put("buildId", Build.ID);
-            meta.put("processing", pixels == null ? PROCESSING : "luma-periodicity-1");
+            meta.put("processing", PROCESSING);
             meta.put("runId", UUID.randomUUID().toString());
             meta.put("startEpochMs", epoch);
             meta.put("mode", mode);
@@ -1150,14 +1060,10 @@ public class MainActivity extends Activity {
                 meta.put("clockDriftMs", System.currentTimeMillis() - epoch - elapsed);
                 meta.put("cameraId", camIds.get(camIdx));
                 meta.put("dummySize", dummySize != null ? dummySize.toString() : "");
-                if (pixels == null) {
-                    meta.put("busyTicks", liveController.busyTicks());
-                    meta.put("expiryCount", liveController.expiryCount());
-                    meta.put("dspErrors", dspErrors);
-                    meta.put("columns", "stageIdx,trelMs,sensorTsMs,monoTsMs,hrmDup,h0,h1,h2,h3,h4,h5,h6,h7,h8,validZones,medDistMm,afState,expUs,iso");
-                } else {
-                    meta.put("columns", "sensorTsMs,monoTsMs,centerY,centerCr");
-                }
+                meta.put("busyTicks", liveController.busyTicks());
+                meta.put("expiryCount", liveController.expiryCount());
+                meta.put("dspErrors", dspErrors);
+                meta.put("columns", "stageIdx,trelMs,sensorTsMs,monoTsMs,hrmDup,h0,h1,h2,h3,h4,h5,h6,h7,h8,validZones,medDistMm,afState,expUs,iso");
                 JSONArray stagesArr = new JSONArray();
                 for (int i = 0; i < plan.size(); i++) {
                     StageSpec st = plan.get(i);
@@ -1180,13 +1086,13 @@ public class MainActivity extends Activity {
         storage.execute(() -> {
             byte[] body;
             try {
-                body = Recording.encode(meta, report, live, rows, pixels);
+                body = Recording.encode(meta, report, live, rows);
             } catch (org.json.JSONException e) {
                 logAsync(getString(R.string.log_save_error, e.toString()));
                 if (!diagnostic) savedStatus(id, getString(R.string.save_failed));
                 return;
             }
-            String stem = (pixels == null ? "lafhr_v4_" : "lafhr_luma_") + stamp + "_" + mode;
+            String stem = "lafhr_v4_" + stamp + "_" + mode;
             boolean saved = false;
             for (File dir : new File[]{getExternalFilesDir(null), getFilesDir()}) {
                 if (dir == null) continue;
@@ -1203,7 +1109,7 @@ public class MainActivity extends Activity {
             if (!diagnostic || !saved) {
                 savedStatus(id, getString(saved ? R.string.local_saved : R.string.save_failed));
             }
-            if (send) upload(id, body, count, saved);
+            if (send) upload(id, body, rows.size(), saved);
         });
     }
 

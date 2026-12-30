@@ -115,6 +115,29 @@ class WatchReferenceTest(unittest.TestCase):
             self.assertEqual(rows[1]["phoneMinusWatchBpm"], "")
             self.assertEqual(rows[2]["phoneMinusWatchBpm"], "")
 
+    def test_only_laf_recordings_are_processed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            output = folder / "runs.csv"
+            point = dict(contact=True, startEpochMs=1000, endEpochMs=3000, bpm=75)
+            laf = {"v3.json": {"app": "laf-hr-only-v3", "model": "A"},
+                   "v4.json": {"app": "laf-hr-only-v4", "model": "B", "processing": "v6-phase-lock-4"}}
+            unrelated = {"other.json": {"app": "unrelated", "model": "B"}, "unlabeled.json": {}}
+            for name, meta in {**laf, **unrelated}.items():
+                (folder / name).write_text(json.dumps({"meta": meta, "liveEstimates": [point]}), encoding="utf-8")
+            batch = subprocess.run([sys.executable, SCRIPT, folder, "--csv", output], capture_output=True, text=True)
+            self.assertEqual(batch.returncode, 0, batch.stderr)
+            with output.open(encoding="utf-8", newline="") as stream:
+                rows = [(r["phone"], r["app"], r["model"], r["processing"]) for r in csv.DictReader(stream)]
+            self.assertEqual(rows, [("v3.json", "laf-hr-only-v3", "A", ""),
+                                    ("v4.json", "laf-hr-only-v4", "B", "v6-phase-lock-4")])
+            for name in {**laf, **unrelated}:
+                with self.subTest(name):
+                    self.assertEqual(name in batch.stderr, name in unrelated)
+                    single = subprocess.run([sys.executable, SCRIPT, folder / name], capture_output=True, text=True)
+                    self.assertEqual(single.returncode == 0, name in laf)
+                    self.assertEqual("not a LAF recording" in single.stderr, name in unrelated)
+
 
 if __name__ == "__main__":
     unittest.main()

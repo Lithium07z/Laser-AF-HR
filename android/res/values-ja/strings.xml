@@ -6,7 +6,6 @@
         <item>60秒間</item>
         <item>FPS比較</item>
         <item>AFモード比較</item>
-        <item>カメラ実験 30秒</item>
     </string-array>
     <string-array name="focus_modes">
         <item>動画用連続AF</item>
@@ -33,7 +32,6 @@
     <string name="opening">カメラを起動中</string>
     <string name="guide_title">センサーに指を\nのせてください</string>
     <string name="guide_detail">フラッシュの真上にある\n黒い丸を覆ってください。</string>
-    <string name="collecting">信号を取得中</string>
     <string name="recording">記録中</string>
     <string name="live">リアルタイム測定中</string>
     <string name="no_sensor_data">センサーデータなし</string>
@@ -92,10 +90,6 @@
     <string name="no_fixed_fps">比較できる固定FPSがありません</string>
     <string name="open_settings">設定を開く</string>
     <string name="generic_guide">この機種の背面のレーザーAF位置を確認し、軽く指を当てます。</string>
-    <string name="experiment">実験用の推定値</string>
-    <string name="luma_title">背面レンズに指を置きます</string>
-    <string name="luma_guide">安定した明るい場所で10秒以上静止してください。</string>
-    <string name="luma_consent">フラッシュを使わず30秒間中央の画素を読みます。明るさと色の平均、時刻と結果のみ端末に保存し、画像は保存しません。照明や動きの影響を受ける未検証の推定値です。</string>
     <string name="prepare">準備中 · %1$d%%</string>
     <string name="uncertain">信号を確認中\nそのまま静止</string>
     <string name="nearer">センサーに近づけてください</string>
@@ -107,7 +101,7 @@
     <string name="history">履歴</string>
     <string name="history_empty">記録がありません</string>
     <string name="skipped">%1$d件を読み込めません</string>
-    <string name="trend">中央値の推移 · LAFのみ · bpm</string>
+    <string name="trend">中央値の推移 · bpm</string>
     <string name="stats">平均 %1$.1f · 中央値 %2$.1f bpm</string>
     <string name="coverage">表示 %1$d/%2$d回 (%3$s)</string>
     <string name="send">PCに送信</string>

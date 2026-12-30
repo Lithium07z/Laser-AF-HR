@@ -6,7 +6,6 @@
         <item>60초 기록</item>
         <item>프레임 속도 비교</item>
         <item>초점 모드 비교</item>
-        <item>카메라 실험 30초</item>
     </string-array>
     <string-array name="focus_modes">
         <item>연속 동영상</item>
@@ -33,7 +32,6 @@
     <string name="opening">카메라 연결 중</string>
     <string name="guide_title">손끝을 센서에\n올려 주세요</string>
     <string name="guide_detail">플래시 바로 위의 검은 원을\n가볍게 덮어 주세요.</string>
-    <string name="collecting">신호 수집 중</string>
     <string name="recording">측정 중</string>
     <string name="live">실시간 측정 중</string>
     <string name="no_sensor_data">센서 데이터 없음</string>
@@ -92,10 +90,6 @@
     <string name="no_fixed_fps">비교할 고정 프레임 속도가 없습니다</string>
     <string name="open_settings">설정 열기</string>
     <string name="generic_guide">이 모델의 후면 Laser AF 위치를 확인하고 손끝을 가볍게 대세요.</string>
-    <string name="experiment">실험용 추정치</string>
-    <string name="luma_title">후면 렌즈에 손끝을 올려 주세요</string>
-    <string name="luma_guide">밝고 일정한 조명에서 10초 이상 움직이지 마세요.</string>
-    <string name="luma_consent">플래시를 끄고 30초간 중앙 픽셀을 읽습니다. 밝기·색상 평균, 시간과 결과만 기기에 기록하며 사진은 저장하지 않습니다. 조명이나 움직임에도 반응하는 미검증 추정치입니다.</string>
     <string name="prepare">신호 준비 중 · %1$d%%</string>
     <string name="uncertain">신호 확인 중\n그대로 유지하세요</string>
     <string name="nearer">센서에 더 가까이 대세요</string>
@@ -107,7 +101,7 @@
     <string name="history">기록</string>
     <string name="history_empty">저장된 기록이 없습니다</string>
     <string name="skipped">파일 %1$d개를 읽지 못했습니다</string>
-    <string name="trend">중앙값 추이 · LAF 전용 · bpm</string>
+    <string name="trend">중앙값 추이 · bpm</string>
     <string name="stats">평균 %1$.1f · 중앙값 %2$.1f bpm</string>
     <string name="coverage">표시 %1$d/%2$d회 (%3$s)</string>
     <string name="send">PC로 전송</string>

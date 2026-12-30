@@ -71,12 +71,14 @@ class ReceiverTest(unittest.TestCase):
         self.assertEqual(headers["X-Lafhr-Filename"], results[0][1]["X-Lafhr-Filename"])
         self.assertEqual(headers["X-Lafhr-Duplicate"], "1")
 
-    def test_legacy_diagnostics_and_luma(self):
+    def test_legacy_diagnostics_and_complete_recording(self):
         for data, count in [
             ({"frames": [[1, 2]], "hrmFrames": [{"v": [0]}]}, 0),
             ({"samples": [], "debugBlobs": []}, 0),
             ({"meta": {"scenario": "DIAGNOSTIC"}, "diagnostics": {"camera": "0"}}, 0),
-            ({"meta": {"app": "laf-camera-luma-experimental-v1"}, "lumaRows": [[1] * 4, [2] * 4]}, 2),
+            ({"meta": {"app": "laf-hr-only-v4", "mode": "DIAGNOSTIC"}, "diagnostics": {"cameras": []}}, 0),
+            ({"meta": {"app": "laf-hr-only-v4", "mode": "REC_30s"}, "diagnostics": {},
+              "liveEstimates": [{"bpm": None}], "lafRows": [[1] * 19, [2] * 19]}, 2),
         ]:
             body = json.dumps(data).encode()
             code, headers, _ = self.request(body)
@@ -86,8 +88,13 @@ class ReceiverTest(unittest.TestCase):
 
     def test_invalid_or_failed_upload_leaves_no_file(self):
         for body in (b"{", b"[]", b"{}", b'{"meta":null,"frames":[]}', b'{"lafRows":[[1]]}',
-                     b'{"frames":null}', b'{"frames":[NaN]}', b'{"liveEstimates":[]}', b"\xff"):
-            self.assertEqual(self.request(body)[0], 400)
+                     b'{"frames":null}', b'{"frames":[NaN]}', b'{"liveEstimates":[]}', b"\xff",
+                     # A diagnostics object alone does not make another recording a LAF diagnostic.
+                     b'{"diagnostics":{}}',
+                     b'{"meta":{"app":"unrelated","mode":"REC_30s"},"diagnostics":{},"otherRows":[[1]]}',
+                     b'{"meta":{"mode":"DIAGNOSTIC"},"diagnostics":{},"liveEstimates":[{"bpm":70}]}'):
+            with self.subTest(body):
+                self.assertEqual(self.request(body)[0], 400)
         self.assertEqual(self.request(b"", {"Content-Length": "-2"})[0], 400)
         self.assertEqual(self.request(b"", {"Content-Length": str(server.MAX_BYTES + 1)})[0], 413)
         with patch.object(server.os, "fsync", side_effect=OSError("disk full")):
@@ -98,7 +105,7 @@ class ReceiverTest(unittest.TestCase):
         self.folder.mkdir()
         for i, (name, body) in enumerate([
             ("lafhr_v4_old.json", recording(0)), ("legacy.json", b'{"samples":[]}'),
-            ("lafhr_20261229_new.json", recording(1)), ("luma.json", b'{"lumaRows":[]}'),
+            ("lafhr_20261229_new.json", recording(1)), ("unrelated.json", b'{"otherRows":[]}'),
             ("partial.json", b"{"), ("diagnostic.json", b'{"diagnostics":{}}'),
         ]):
             path = self.folder / name

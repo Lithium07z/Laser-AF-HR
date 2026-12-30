@@ -12,7 +12,7 @@ import time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, ".local_artifact")
 MAX_BYTES = 32 * 1024 * 1024
-CAPTURE_FIELDS = ("frames", "samples", "lafRows", "lumaRows", "dofFrames", "hrmFrames", "debugBlobs")
+CAPTURE_FIELDS = ("frames", "samples", "lafRows", "dofFrames", "hrmFrames", "debugBlobs")
 SAVE_LOCK = threading.Lock()
 
 
@@ -28,19 +28,21 @@ def parse_capture(body):
     obj = json.loads(body.decode("utf-8-sig"), parse_constant=reject_constant)
     if not isinstance(obj, dict) or not isinstance(obj.get("meta", {}), dict):
         raise ValueError("Expected a capture object with valid metadata")
+    meta = obj.get("meta", {})
     fields = [key for key in CAPTURE_FIELDS if key in obj]
-    if not fields and not isinstance(obj.get("diagnostics"), dict):
+    # Any recording can embed diagnostics. A standalone file is marked and has no estimates.
+    if not fields and not (isinstance(obj.get("diagnostics"), dict) and "liveEstimates" not in obj
+                           and "DIAGNOSTIC" in (meta.get("mode"), meta.get("scenario"))):
         raise ValueError("No capture or diagnostics")
     for key in fields + ["liveEstimates"]:
         if key in obj and not isinstance(obj[key], list):
             raise ValueError(f"Expected an array for {key}")
     if "diagnostics" in obj and not isinstance(obj["diagnostics"], dict):
         raise ValueError("Expected a diagnostics object")
-    for key, width in (("lafRows", 19), ("lumaRows", 4)):
-        for row in obj.get(key, []):
-            if (not isinstance(row, list) or len(row) != width
-                    or any(type(x) not in (int, float) or not math.isfinite(x) for x in row)):
-                raise ValueError(f"Expected {width} numeric fields per {key} entry")
+    for row in obj.get("lafRows", []):
+        if (not isinstance(row, list) or len(row) != 19
+                or any(type(x) not in (int, float) or not math.isfinite(x) for x in row)):
+            raise ValueError("Expected 19 numeric fields per lafRows entry")
     if any(not isinstance(point, dict) for point in obj.get("liveEstimates", [])):
         raise ValueError("Expected liveEstimates objects")
     return obj
@@ -137,19 +139,18 @@ class Handler(http.server.BaseHTTPRequestHandler):
         led = "LEDON" if meta.get("torchRequested", meta.get("torch", True)) else "LEDOFF"
         n_frames = len(obj.get("frames", obj.get("samples", [])))
         n_laf = len(obj.get("lafRows", []))
-        n_luma = len(obj.get("lumaRows", []))
         n_dof = len(obj.get("dofFrames", []))
         n_hrm = len(obj.get("hrmFrames", []))
         n_blobs = len(obj.get("debugBlobs", []))
         msg = (
             f"saved {name} ({len(body)//1024} KB, lafRows={n_laf}, frames={n_frames}, "
-            f"dof={n_dof}, hrm={n_hrm}, blobs={n_blobs}, led={led}, lumaRows={n_luma})"
+            f"dof={n_dof}, hrm={n_hrm}, blobs={n_blobs}, led={led})"
         )
         print(msg, flush=True)
         self.send_response(200)
         self.send_header("Content-Type", "text/plain; charset=utf-8")
         self.send_header("X-Lafhr-SHA256", digest)
-        self.send_header("X-Lafhr-Rows", str(n_laf if "lafRows" in obj else n_luma))
+        self.send_header("X-Lafhr-Rows", str(n_laf))
         self.send_header("X-Lafhr-Filename", name)
         self.send_header("X-Lafhr-Duplicate", str(int(duplicate)))
         self.end_headers()

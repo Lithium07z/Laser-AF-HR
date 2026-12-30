@@ -18,6 +18,10 @@ The app does not measure blood oxygen saturation (SpO₂).
 
 [Download the phone APK (v1.0.0)](https://github.com/Lithium07z/Laser-AF-HR/releases/download/v1.0.0/Laser-AF-HR-v1.0.0.apk) · [Release notes](https://github.com/Lithium07z/Laser-AF-HR/releases/tag/v1.0.0)
 
+The v1.0.0 APK predates the change to laser autofocus (LAF) metadata only
+and still includes an optional experiment that reads camera pixels. For the
+LAF-only app, [build the current `main` branch](#build-the-app).
+
 This APK is for phones only and requires Android API level 29 or later.
 A local source build has a different debug signing key, so switching
 builds means uninstalling the app first. Back up your recordings before
@@ -28,7 +32,7 @@ you uninstall.
 To check a Galaxy S21–S25, test the rear cameras on the installed firmware.
 The app selects a camera based on the metadata it actually receives.
 The estimator was developed with recordings from one **Galaxy S24 Ultra
-(`SM-S928N`)**. The current public build has been tested on a PC only.
+(`SM-S928N`)**. The v1.0.0 APK has been tested on a PC only.
 Compatibility across the series remains unverified.
 
 Run **Camera check** and open **Log**. The check looks for fresh values in
@@ -94,11 +98,11 @@ a few accepted windows says little about the rest of the recording.
 | **Live** | A rolling buffer. The summary covers the last 60 seconds. |
 | **30 seconds** or **60 seconds** | A timed recording at the selected frame rate and autofocus setting. |
 | **FPS sweep** or **AF sweep** | Multiple stages that vary one camera setting. Compare the settings in `meta.stages`. |
-| **Camera · 30 s test** | A separate, opt-in experiment. Cover the rear lens in steady ambient light. It samples brightness and color near the image center. |
 
-The LAF modes close preview images without reading pixels. The camera
-experiment reads pixels and saves averages. Neither path saves images.
-Both request the flash off.
+Every mode uses only the LAF metadata that Camera2 reports. The app closes
+preview images without reading their pixels, saves no images and requests
+the flash off. When the metadata is missing, there is no camera-pixel
+fallback.
 
 ## Transfer to a PC
 
@@ -118,7 +122,7 @@ adb -s $phone reverse tcp:8000 tcp:8000
 ```
 
 With automatic transfer enabled, the app sends completed LAF recordings
-to `http://127.0.0.1:8000/upload`. Camera checks and pixel experiments
+to `http://127.0.0.1:8000/upload`. Camera checks and diagnostic reports
 stay on the phone unless you send them manually. **Saved · Upload failed**
 means the local file is available. Use **History → Send to PC** to retry.
 

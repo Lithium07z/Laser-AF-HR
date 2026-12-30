@@ -2,6 +2,7 @@
 import http.server
 import os
 from pathlib import Path
+import re
 import shutil
 import socket
 import subprocess
@@ -10,6 +11,7 @@ import tempfile
 import threading
 import unittest
 from unittest.mock import patch
+import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -38,6 +40,18 @@ class UntrustedReceiver(http.server.BaseHTTPRequestHandler):
         pass
 
 
+class CaptureModesTest(unittest.TestCase):
+    def test_one_label_per_mode(self):
+        """The saved mode index selects both the recorded identifier and its localized label."""
+        source = (SRC / "MainActivity.java").read_text(encoding="utf-8")
+        modes = re.findall(r'"(\w+)"', re.search(r"\bMODES = \{(.*?)\};", source).group(1))
+        self.assertEqual(modes, ["LIVE", "REC_30s", "REC_60s", "SWEEP_FPS", "SWEEP_AF"])
+        self.assertEqual(modes[int(re.search(r"\bint modeIdx = (\d+);", source).group(1))], "REC_30s")
+        labels = {path.parent.name: len(ET.parse(path).find("string-array[@name='capture_modes']"))
+                  for path in (ROOT / "android/res").glob("values*/strings.xml")}
+        self.assertEqual(set(labels.values()), {len(modes)}, labels)
+
+
 class AndroidComponentsTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -55,9 +69,8 @@ class AndroidComponentsTest(unittest.TestCase):
         cls.classes = tmp.name
         subprocess.run([
             javac, "--release", "11", "-encoding", "UTF-8", "-d", cls.classes,
-            SRC / "CameraPlan.java", SRC / "CaptureTransfer.java", SRC / "LumaEstimator.java",
-            SRC / "SignalProcessor.java", SRC / "PhaseLock.java",
-            ROOT / "tests/CameraPlanTest.java", ROOT / "tests/LumaTest.java", ROOT / "tests/TransferTest.java",
+            SRC / "CameraPlan.java", SRC / "CaptureTransfer.java",
+            ROOT / "tests/CameraPlanTest.java", ROOT / "tests/TransferTest.java",
         ], check=True)
 
     def run_java(self, name, *args):
@@ -74,9 +87,6 @@ class AndroidComponentsTest(unittest.TestCase):
 
     def test_camera_plan(self):
         self.run_java("CameraPlanTest")
-
-    def test_luma_estimator(self):
-        self.run_java("LumaTest")
 
     def test_save_upload_and_retry(self):
         directory = tempfile.TemporaryDirectory()

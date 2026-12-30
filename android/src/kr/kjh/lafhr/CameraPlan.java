@@ -49,6 +49,16 @@ final class CameraPlan {
         return best < 0 ? rates.length - 1 : best;
     }
 
+    /** An index saved by another app version can lie outside the current choices. */
+    static int savedIndex(int saved, int count, int fallback) {
+        return saved >= 0 && saved < count ? saved : fallback;
+    }
+
+    /** History lists LAF recordings (19 fields per row) and standalone camera checks. Other files stay unlisted. */
+    static boolean listed(String mode, int lafColumns, boolean diagnosticsOnly) {
+        return lafColumns == 19 || diagnosticsOnly && "DIAGNOSTIC".equals(mode);
+    }
+
     static boolean tryThirty(int rate, int fallback, int rank) {
         return rate > 30 && fallback == 30 && rank < USABLE;
     }
@@ -102,12 +112,6 @@ final class CameraPlan {
             this.afMode = afMode;
         }
 
-        synchronized void frame(long sensorNs) {
-            if (frames++ == 0) firstNs = sensorNs;
-            else maxGapNs = Math.max(maxGapNs, sensorNs - lastNs);
-            lastNs = sensorNs;
-        }
-
         /** Settings echoed by a capture result. Negative or zero marks a value the camera omitted. */
         synchronized void settings(int fpsMin, int fpsMax, int afMode, int flash, int stabilization) {
             settingsFrames++;
@@ -131,7 +135,9 @@ final class CameraPlan {
 
         synchronized void observe(long sensorNs, long arrivalMs, float[] hrm, boolean badHrmType,
                                   int[] info, int[] data, boolean badDepthType, int validZones) {
-            frame(sensorNs);
+            if (frames++ == 0) firstNs = sensorNs;
+            else maxGapNs = Math.max(maxGapNs, sensorNs - lastNs);
+            lastNs = sensorNs;
             wrongHrmType |= badHrmType;
             wrongDepthType |= badDepthType;
             if (info != null) infoLength = info.length;
@@ -177,9 +183,11 @@ final class CameraPlan {
             return CameraPlan.rank(status(nowMs));
         }
 
-        /** Requested settings beside the reported ones and the rate measured on the camera clock. */
-        synchronized Map<String, Object> camera() {
+        /** Requested settings beside the reported ones, the rate on the camera clock and the metadata counts. */
+        synchronized Map<String, Object> summary(long nowMs) {
+            long at = Math.min(nowMs, endMs);
             Map<String, Object> values = new LinkedHashMap<>();
+            values.put("status", status(nowMs));
             if (fpsMax > 0) {
                 values.put("requestedFps", fpsLabel(fpsMin, fpsMax));
                 values.put("requestedAfMode", afMode);
@@ -194,14 +202,6 @@ final class CameraPlan {
             values.put("reportedStabilization", seenStabilization);
             values.put("settingsFrames", settingsFrames);
             values.put("otherSettingsFrames", otherSettings);
-            return values;
-        }
-
-        synchronized Map<String, Object> summary(long nowMs) {
-            long at = Math.min(nowMs, endMs);
-            Map<String, Object> values = new LinkedHashMap<>();
-            values.put("status", status(nowMs));
-            values.putAll(camera());
             values.put("hrmLength", hrmLength);
             values.put("hrmWrongType", wrongHrmType);
             values.put("hrmFrames", hrmFrames);

@@ -28,6 +28,17 @@ public final class CameraPlanTest {
         check(CameraPlan.rateIndex(new int[]{60}, 0, true) == 0, "only 60");
         check(CameraPlan.rateIndex(new int[0], 0, true) == -1, "no FPS");
         check(CameraPlan.fpsLabel(30, 30).equals("30") && CameraPlan.fpsLabel(24, 30).equals("24-30"), "label");
+        check(CameraPlan.savedIndex(0, 5, 1) == 0 && CameraPlan.savedIndex(4, 5, 1) == 4, "saved mode");
+        check(CameraPlan.savedIndex(5, 5, 1) == 1 && CameraPlan.savedIndex(-1, 5, 1) == 1, "saved mode out of range");
+    }
+
+    private static void history() {
+        check(CameraPlan.listed("REC_30s", 19, false) && CameraPlan.listed("", 19, false), "LAF recording");
+        check(CameraPlan.listed("DIAGNOSTIC", 0, true), "standalone camera check");
+        check(!CameraPlan.listed("OTHER", 0, false), "other capture with diagnostics and estimates");
+        check(!CameraPlan.listed("OTHER", 0, true), "diagnostics outside a camera check");
+        check(!CameraPlan.listed("OTHER", 4, false), "other row format");
+        check(!CameraPlan.listed("DIAGNOSTIC", 0, false), "camera check with other contents");
     }
 
     private static void fallback() {
@@ -50,23 +61,22 @@ public final class CameraPlanTest {
     private static void reportedSettings() {
         CameraPlan.Stats stats = new CameraPlan.Stats(60, 60, 3);
         for (int ms : new int[]{0, 20, 40, 100}) {
-            stats.frame(ms * 1_000_000L);
+            stats.observe(ms * 1_000_000L, ms, null, false, null, null, false, 0);
             stats.settings(ms == 0 ? 60 : 30, ms == 0 ? 60 : 30, 3, 0, 0);
         }
         stats.failed();
-        Map<String, Object> values = stats.camera();
+        Map<String, Object> values = stats.summary(100);
         check(values.get("requestedFps").equals("60") && values.get("reportedFps").equals("30"), "both rates");
         check(values.get("settingsFrames").equals(4) && values.get("otherSettingsFrames").equals(3), "changed rate");
         check(values.get("cameraHz").equals(30.0), "measured rate");
         check(values.get("maxFrameGapMs").equals(60.0), "frame gap");
         check(values.get("failedFrames").equals(1), "failed frame");
-        check(!values.containsKey("status"), "camera experiment has no HRM status");
         stats = new CameraPlan.Stats(24, 30, 4);
         stats.settings(0, 0, -1, -1, -1);
-        check(stats.camera().get("otherSettingsFrames").equals(0), "omitted settings are not a mismatch");
-        check(stats.camera().get("reportedFps").equals(""), "omitted rate");
+        check(stats.summary(0).get("otherSettingsFrames").equals(0), "omitted settings are not a mismatch");
+        check(stats.summary(0).get("reportedFps").equals(""), "omitted rate");
         stats.settings(24, 30, 1, 0, 0);
-        check(stats.camera().get("otherSettingsFrames").equals(1), "changed focus");
+        check(stats.summary(0).get("otherSettingsFrames").equals(1), "changed focus");
     }
 
     private static void finishedStage() {
@@ -82,7 +92,7 @@ public final class CameraPlanTest {
         check(stats.summary(60_000).get("lastChangeAgeMs").equals(25L), "age at the end of the stage");
         CameraPlan.Stats unopened = new CameraPlan.Stats(30, 30, 3);
         unopened.end(0);
-        check(unopened.rank(60_000) == 0 && unopened.camera().get("cameraHz").equals(0.0), "no frames");
+        check(unopened.rank(60_000) == 0 && unopened.summary(60_000).get("cameraHz").equals(0.0), "no frames");
     }
 
     private static float[] hrm(float value) {
@@ -126,6 +136,7 @@ public final class CameraPlanTest {
 
     public static void main(String[] args) {
         settings();
+        history();
         fallback();
         samples();
         reportedSettings();
